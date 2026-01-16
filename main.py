@@ -1,17 +1,22 @@
 from flask import Flask, render_template
+import pandas as pd
 
-app = Flask("Weather API", template_folder="templates")
-print(app.root_path)
+app = Flask(__name__, template_folder="templates")
 
+stations = pd.read_csv("data_small/stations.txt", skiprows=17)
+stations = stations[["STAID", "STANAME                                 "]]
 @app.route("/")
 def home():
-    return render_template("home.html")
+    return render_template("home.html", data=stations.to_html())
 
-@app.route("/api/v1/{station}/{date}")
+@app.route("/api/v1/<station>/<date>")
 def weather_api(station, date):
-    temperature
+    filename = "data_small/TG_STAID" + str(station).zfill(6) + ".txt"
+    df = pd.read_csv(filename, skiprows=20, parse_dates=["    DATE"])
+    temperature = df.loc[df['    DATE'] == date]['   TG'].squeeze() / 10
     return {"station": station,
             "date": date,
-            "temperature": float(request.args.get("temperature")) }
+            "temperature": temperature }
 
-app.run(debug=True)
+if __name__ == "__main__":
+    app.run(debug=True)
